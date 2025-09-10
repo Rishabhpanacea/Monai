@@ -44,9 +44,13 @@ class DynUNetSkipLayer(nn.Module):
         self.index = index
 
     def forward(self, x):
+        # print("calling DynUNetSkipLayer forward function")
         downout = self.downsample(x)
+        print('downout:-',downout.shape)
         nextout = self.next_layer(downout)
+        print('nextout:-',nextout.shape)
         upout = self.upsample(nextout, downout)
+        print('upout:-',upout.shape)
         if self.super_head is not None and self.heads is not None and self.index > 0:
             self.heads[self.index - 1] = self.super_head(upout)
 
@@ -266,13 +270,18 @@ class DynUNet(nn.Module):
             self.filters = filters[: len(self.strides)]
 
     def forward(self, x):
+        print("Inside forward function")
         out = self.skip_layers(x)
+        print('out 1:-', out.shape)
         out = self.output_block(out)
+        print('out 2:-', out.shape)
         if self.training and self.deep_supervision:
             out_all = [out]
             for feature_map in self.heads:
                 out_all.append(interpolate(feature_map, out.shape[2:]))
             return torch.stack(out_all, dim=1)
+        
+        print('out:-', out.shape)
         return out
 
     def get_input_block(self):
